@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusBounty + Solana</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{background:#f4f7fc;color:#1e293b;}
+
+.navbar{
+background:#0f172a;
+padding:18px 7%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;top:0;
+}
+
+.logo{font-size:28px;color:white;font-weight:700;}
+
+button{
+padding:12px 18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-weight:600;
+}
+
+.wallet-btn{background:#22c55e;color:white;}
+.login-btn{background:white;color:#0f172a;}
+
+.hero{
+background:linear-gradient(135deg,#0f172a,#1d4ed8);
+padding:90px 20px;
+text-align:center;
+color:white;
+}
+
+.hero h1{font-size:50px;}
+
+.container{width:92%;max-width:1200px;margin:auto;}
+
+.wallet-box{
+background:white;
+padding:20px;
+border-radius:15px;
+margin-top:-30px;
+box-shadow:0 5px 15px rgba(0,0,0,0.08);
+margin-bottom:40px;
+}
+
+.section-title{
+text-align:center;
+font-size:32px;
+margin:50px 0 20px;
+}
+
+.form-section{
+background:white;
+padding:30px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,0.08);
+margin-bottom:40px;
+}
+
+.form-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:15px;
+}
+
+input,textarea,select{
+width:100%;
+padding:12px;
+border:1px solid #cbd5e1;
+border-radius:10px;
+margin-top:6px;
+background:#f8fafc;
+}
+
+textarea{min-height:120px;}
+
+.main-btn{
+background:#0f172a;
+color:white;
+padding:14px;
+border-radius:10px;
+margin-top:15px;
+width:100%;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,0.08);
+position:relative;
+}
+
+.badge{
+position:absolute;
+top:10px;
+right:10px;
+background:#dbeafe;
+color:#1d4ed8;
+padding:5px 10px;
+border-radius:20px;
+font-size:12px;
+}
+
+.answer-box{
+background:#f8fafc;
+padding:12px;
+border-radius:10px;
+margin-top:10px;
+}
+
+.submit-btn{
+width:100%;
+background:#22c55e;
+color:white;
+padding:12px;
+border-radius:10px;
+margin-top:10px;
+}
+
+.file-input{margin-top:10px;font-size:13px;}
+.file-preview{font-size:12px;color:#2563eb;margin-top:5px;word-break:break-all;}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+<div class="logo">CampusBounty 🎓</div>
+<div>
+<button class="login-btn">Login</button>
+<button class="wallet-btn" onclick="connectWallet()">Connect Wallet</button>
+</div>
+</div>
+
+<div class="hero">
+<h1>CampusBounty 🚀</h1>
+<p>Student Web3 platform with rewards, discussions & file sharing</p>
+</div>
+
+<div class="container">
+
+<div class="wallet-box">
+<h3>Wallet Status</h3>
+<p id="walletAddress">Not Connected</p>
+<p id="walletBalance">0 SOL</p>
+</div>
+
+<!-- STUDENT REGISTRATION -->
+<h2 class="section-title">Student Registration</h2>
+
+<div class="form-section">
+
+<div class="form-grid">
+
+<div>
+<label>Name</label>
+<input id="studentName" placeholder="Your Name">
+</div>
+
+<div>
+<label>University</label>
+<input id="university" placeholder="Your University">
+</div>
+
+<div>
+<label>Student ID</label>
+<input id="studentId" placeholder="ID">
+</div>
+
+<div>
+<label>Email</label>
+<input id="email" placeholder="Email">
+</div>
+
+</div>
+
+<button class="main-btn" onclick="registerStudent()">
+Register Student
+</button>
+
+<p id="registerMsg" style="color:green;margin-top:10px;"></p>
+
+</div>
+
+<!-- CREATE POST -->
+<h2 class="section-title">Create Discussion</h2>
+
+<div class="form-section">
+
+<input id="title" placeholder="Title">
+<textarea id="description" placeholder="Description"></textarea>
+
+<label>Upload File (optional)</label>
+<input type="file" id="postFile" class="file-input">
+
+<button class="main-btn" onclick="createPost()">
+Publish Post
+</button>
+
+</div>
+
+<!-- POSTS -->
+<h2 class="section-title">Discussions</h2>
+
+<div class="cards" id="postContainer">
+
+<div class="card">
+<div class="badge">TRENDING</div>
+<h3>Solana Ideas</h3>
+<p>What should we build?</p>
+
+<div class="answer-box">
+<textarea placeholder="Write answer..."></textarea>
+<input type="file" class="file-input answerFile">
+<button class="submit-btn" onclick="rewardUser()">Reply & Earn</button>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let walletAddress = "";
+let studentProfile = {};
+
+/* WALLET */
+async function connectWallet(){
+
+const { solana } = window;
+
+if(!solana || !solana.isPhantom){
+alert("Install Phantom Wallet");
+window.open("https://phantom.app/");
+return;
+}
+
+const res = await solana.connect();
+walletAddress = res.publicKey.toString();
+
+document.getElementById("walletAddress").innerText =
+"Wallet: " + walletAddress;
+
+const connection = new solanaWeb3.Connection(
+solanaWeb3.clusterApiUrl("devnet")
+);
+
+const balance = await connection.getBalance(res.publicKey);
+
+document.getElementById("walletBalance").innerText =
+(balance / solanaWeb3.LAMPORTS_PER_SOL).toFixed(4) + " SOL";
+
+}
+
+/* STUDENT REGISTRATION */
+function registerStudent(){
+
+const name = document.getElementById("studentName").value;
+const university = document.getElementById("university").value;
+const studentId = document.getElementById("studentId").value;
+const email = document.getElementById("email").value;
+
+if(!walletAddress){
+alert("Connect wallet first");
+return;
+}
+
+if(!name || !university || !studentId || !email){
+alert("Fill all fields");
+return;
+}
+
+studentProfile = {
+name,
+university,
+studentId,
+email,
+walletAddress
+};
+
+localStorage.setItem("studentProfile", JSON.stringify(studentProfile));
+
+document.getElementById("registerMsg").innerText =
+"Student Registered Successfully ✅";
+
+}
+
+/* FILE TO BASE64 */
+function fileToBase64(file){
+return new Promise((res,rej)=>{
+const reader = new FileReader();
+reader.onload = ()=>res(reader.result);
+reader.onerror = rej;
+reader.readAsDataURL(file);
+});
+}
+
+/* CREATE POST */
+async function createPost(){
+
+const title = document.getElementById("title").value;
+const desc = document.getElementById("description").value;
+const file = document.getElementById("postFile").files[0];
+
+let fileData = "";
+
+if(file){
+fileData = await fileToBase64(file);
+}
+
+const container = document.getElementById("postContainer");
+
+const card = document.createElement("div");
+card.className = "card";
+
+card.innerHTML = `
+<div class="badge">NEW</div>
+<h3>${title}</h3>
+<p>${desc}</p>
+<p><strong>University:</strong> ${studentProfile.university || "Not Set"}</p>
+${fileData ? `<a href="${fileData}" target="_blank">Open File</a>` : ""}
+
+<div class="answer-box">
+<textarea placeholder="Reply..."></textarea>
+<input type="file" class="file-input">
+<button class="submit-btn" onclick="rewardUser()">Reply & Earn</button>
+</div>
+`;
+
+container.prepend(card);
+
+alert("Post Created 🚀");
+
+}
+
+/* REWARD */
+function rewardUser(){
+if(!walletAddress){
+alert("Connect wallet first");
+return;
+}
+alert("🎉 Reward given!");
+}
+
+</script>
+
+</body>
+</html>
